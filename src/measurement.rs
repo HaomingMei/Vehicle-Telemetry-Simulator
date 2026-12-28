@@ -8,6 +8,8 @@
 
 use std::collections::HashMap;
 use std::error::Error;
+use std::fs::File;
+use serde::Deserialize;
 
 pub struct Measurement{
     sensor_id: u8,
@@ -66,16 +68,27 @@ pub struct SensorRegistry{
 }
 
 impl SensorRegistry {
+    //* Parses toml file and validates each entry
+    //* Returns Ok/Error */
+        //* &str is used here since str has unknown size at compile time. Compiler doesn't know how much space to reserve for each function call */
+        //* &str contains {pointer, length} and is 16-byte fixed */
     pub fn parse(path: &str) -> Result<Self, Box<dyn Error>> {
-
-
-    }
-
-    fn encode(&self, sensor_id: u8, value: f64) -> Result<i32, Box<dyn Error>>>{
-
-    }
-
-    fn decode(&self, sensor_id: u8, value: i32) -> Result<f64, Box<dyn Error>>>{
         
+        //* Opens the toml file */
+        
+
+        //* Check path valid */
+
+
+        //* Loop: Creates SensorMetaData and hashes itself onto the HashMap */
+
     }
+
+    // fn encode(&self, sensor_id: u8, value: f64) -> Result<i32, Box<dyn Error>>>{
+
+    // }
+
+    // fn decode(&self, sensor_id: u8, value: i32) -> Result<f64, Box<dyn Error>>>{
+
+    // }
 }
