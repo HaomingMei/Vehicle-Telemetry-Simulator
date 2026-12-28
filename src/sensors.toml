@@ -1,0 +1,72 @@
+# Defines the an array of sensors specifying their id, name, unit, scale, and offset
+# File is parsed once at runtime, thus any update require recompilation
+# File is created to avoid hardcoding and keep everything organized. Encoding and decoding should cleaner with this
+[[sensor]]
+id = 1
+name = "Battery temperature"
+unit = "C"
+scale = 0.1
+offset = 0.0
+
+[[sensor]]
+id = 2
+name = "Longitude"
+unit = "degrees"
+scale = 0.0000001
+offset = 0.0
+
+[[sensor]]
+id = 3
+name = "Latitude"
+unit = "degrees"
+scale = 0.0000001
+offset = 0.0
+
+[[sensor]]
+id = 4
+name = "Speed"
+unit = "mph"
+scale = 0.01
+offset = 0.0
+
+[[sensor]]
+id = 5
+name = "Longitudinal acceleration"
+unit = "m/s^2"
+scale = 0.001
+offset = 0.0
+
+[[sensor]]
+id = 6
+name = "Battery voltage"
+unit = "V"
+scale = 0.01
+offset = 0.0
+
+[[sensor]]
+id = 7
+name = "Battery current"
+unit = "A"
+scale = 0.01
+offset = 0.0
+
+[[sensor]]
+id = 8
+name = "Steering angle"
+unit = "degrees"
+scale = 0.01
+offset = 0.0
+
+[[sensor]]
+id = 9
+name = "Yaw rate"
+unit = "degrees/s"
+scale = 0.01
+offset = 0.0
+
+[[sensor]]
+id = 10
+name = "Lateral acceleration"
+unit = "m/s^2"
+scale = 0.001
+offset = 0.0
