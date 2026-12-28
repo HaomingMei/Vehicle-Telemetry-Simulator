@@ -15,7 +15,7 @@ separately, so the simulator can exercise disconnects and restarts.
 flowchart LR
     device("Device simulator") <-->|Virtual UART| monitor("Telemetry system")
     monitor -->|ZeroMQ PUB/SUB over localhost TCP| client("Monitoring client")
-    monitor -->|Local logging| log[(Log file)]
+    monitor -->|Local logging| log[("telemetry.csv")]
 ```
 
 ### Device simulator
@@ -47,7 +47,7 @@ flowchart TD
     decoder -->|Measurements| manager["Management layer"]
     manager -->|Timestamped readings| logger["Local logger"]
     manager -->|Timestamped readings| publisher["ZeroMQ PUB"]
-    logger --> file[(Log file)]
+    logger --> file[("telemetry.csv")]
     publisher -->|TCP| subscriber["Client · ZeroMQ SUB"]
 ```
 
@@ -56,6 +56,20 @@ Management timestamps each reading on receipt, looks up the unit by sensor
 ID, and routes the reading to both the local logger and the ZeroMQ publisher.
 The timestamp records when management received the reading, which can be
 later than the sample time.
+
+#### Local CSV log
+
+The logger writes a single header to `telemetry.csv`, followed by one row
+per reading in receipt order. Sensors can report at different rates.
+
+| Column | Meaning |
+| --- | --- |
+| `timestamp_us` | Time management received the reading, in microseconds since the Unix epoch |
+| `sensor_id` | Numeric sensor ID used to look up the sensor name and unit |
+| `sequence` | Per-sensor sequence number from the device simulator |
+| `value` | Raw numeric reading in the sensor's configured unit |
+
+Keep units in the sensor metadata so each row contains only numeric fields.
 
 ### Monitoring client
 
@@ -123,23 +137,23 @@ flowchart LR
 - Feed a fixed collection of speed and temperature measurements into management.
 - Look up the sensor name and unit by ID. Use ID 1 for speed (km/h) and ID 2 for temperature (C).
 - Timestamp each measurement when management receives it.
-- Send each reading to the local logger and report file I/O errors.
+- Write each reading to the local CSV log and report file I/O errors.
 
 ### Example output
 
 ```csv
-timestamp,sensor_id,sequence,value,unit
-1766304000,1,0,65,km/h
-1766304000,2,0,32,C
-1766304001,1,1,67,km/h
-1766304001,2,1,33,C
+timestamp_us,sensor_id,sequence,value
+1766304000000000,1,0,65
+1766304000000000,2,0,32
+1766304000000001,1,1,67
+1766304000000002,2,1,33
 ```
 
 ### Success criterion
 
 Running `cargo run` produces `telemetry.csv` with the header above and one
-row per input in the original order. Check IDs, sequence numbers, values,
-and units against the example. Timestamps reflect the run and may coincide.
+row per input in the original order. Check IDs, sequence numbers, and values
+against the example. Timestamps reflect the run and may coincide.
 
 ### Rust concepts to practice
 
