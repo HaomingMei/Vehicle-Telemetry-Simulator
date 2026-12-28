@@ -9,7 +9,9 @@
 use std::collections::HashMap;
 use std::error::Error;
 use std::fs::File;
+use std::io::prelude::*; //* Contains the "Read" trait */
 use serde::Deserialize;
+use toml;
 
 pub struct Measurement{
     sensor_id: u8,
@@ -53,6 +55,8 @@ pub struct MeasurementTimeStamped{
 
 
 //*! MetaData used for conversion. Private to measurement.rs */
+
+#[derive(Deserialize)] //* Generates the 'Deserialize' trait for the SensorMetaData DS. Similar to Clone and Copy */
 struct SensorMetaData{
     name: String,
     unit: String,
@@ -63,8 +67,9 @@ struct SensorMetaData{
 //* Hashmap 
 //* Key: Sensor id
 //* Value: SenorMetaData type */
+#[derive(Deserialize)]
 pub struct SensorRegistry{
-    sensors: HashMap<u8, SensorMetaData>, 
+    sensor: Vec<SensorMetaData>, 
 }
 
 impl SensorRegistry {
@@ -75,12 +80,19 @@ impl SensorRegistry {
     pub fn parse(path: &str) -> Result<Self, Box<dyn Error>> {
         
         //* Opens the toml file */
+        let mut file: File = match File::open(path){
+            Err(why) => panic!("couldn't open {path}: {why}"),
+            Ok(file) => file,
+        };
+
+        let mut s = String::new();
+        match file.read_to_string(&mut s) {
+            Err(why) => panic!("couldn't read {path}: {why}"),
+            Ok(_) => print!("{path} contains:\n{s}"),
+        };
         
-
-        //* Check path valid */
-
-
-        //* Loop: Creates SensorMetaData and hashes itself onto the HashMap */
+        //* Derserialize the String into the vector */
+        let 
 
     }
 
