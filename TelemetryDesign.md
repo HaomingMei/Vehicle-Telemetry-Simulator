@@ -133,11 +133,13 @@ flowchart LR
 
 ### Requirements
 
-- Define a measurement with a **sensor ID**, **raw value**, and **sequence number**.
-- Feed a fixed collection of speed and temperature measurements into management.
-- Look up the sensor name and unit by ID. Use ID 1 for speed (km/h) and ID 2 for temperature (C).
-- Timestamp each measurement when management receives it.
-- Write each reading to the local CSV log and report file I/O errors.
+- Process predefined measurements from multiple sensors.
+- Use the sensor configuration to identify each reading's source and unit.
+- Record when the telemetry system receives each measurement.
+- Log each measurement to a local CSV file in receipt order.
+- Use a stateful logger that keeps the file open across measurements and
+  flushes buffered data before shutdown.
+- Report file I/O errors to the user.
 
 ### Example output
 
