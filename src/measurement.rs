@@ -58,6 +58,7 @@ pub struct MeasurementTimeStamped{
 
 #[derive(Deserialize)] //* Generates the 'Deserialize' trait for the SensorMetaData DS. Similar to Clone and Copy */
 struct SensorMetaData{
+    id: u8,
     name: String,
     unit: String,
     scale: f64,
@@ -71,28 +72,38 @@ struct SensorMetaData{
 pub struct SensorRegistry{
     sensor: Vec<SensorMetaData>, 
 }
-
+//TODO validation can be added later
+//TODO Define Enum for possible errors
 impl SensorRegistry {
     //* Parses toml file and validates each entry
-    //* Returns Ok/Error */
+    //* Returns Result<SensorRegistry, Box<dyn Error>>
         //* &str is used here since str has unknown size at compile time. Compiler doesn't know how much space to reserve for each function call */
         //* &str contains {pointer, length} and is 16-byte fixed */
     pub fn parse(path: &str) -> Result<Self, Box<dyn Error>> {
         
         //* Opens the toml file */
         let mut file: File = match File::open(path){
-            Err(why) => panic!("couldn't open {path}: {why}"),
+            Err(why) => return Err(Box::new(why)),
             Ok(file) => file,
         };
 
         let mut s = String::new();
         match file.read_to_string(&mut s) {
-            Err(why) => panic!("couldn't read {path}: {why}"),
+            Err(why) => return Err(Box::new(why)), //* If Result is Err type, then  */
             Ok(_) => print!("{path} contains:\n{s}"),
         };
         
         //* Derserialize the String into the vector */
-        let 
+            //* from_str returns Result, and unwrap returns the value from Result if returned Ok */
+        let sensor_metadata_vec: SensorRegistry = toml::from_str(&s)?;
+
+        //* This is the same as:    */
+        //*  let registry: SensorRegistry = match toml::from_str(&s) {                      */
+        //*      Ok(value) => value,                                                        */ 
+        //*     Err(why) => return Err(Box::new(why)),                                      */
+        //*  };                                                                             */
+
+        return Ok(sensor_metadata_vec);
 
     }
 
