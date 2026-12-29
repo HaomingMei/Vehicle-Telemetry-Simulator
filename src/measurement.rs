@@ -12,6 +12,7 @@ use std::fs::File;
 use std::io::prelude::*; //* Contains the "Read" trait */
 use serde::Deserialize;
 use toml;
+use toml::value::Offset;
 
 pub struct Measurement{
     sensor_id: u8,
@@ -107,15 +108,35 @@ impl SensorRegistry {
 
     }
 
-    // //* Description: */
-    // //* Output: */
-    // fn encode(&self, sensor_id: u8, value: f64) -> Result<i32, Box<dyn Error>>{
+    //* Description: Used to convert to scaled integer based on the sensor id and value*/
+    //* Output: */
+    fn encode(&self, sensor_id: u8, sensor_val: f64) -> Result<i32, Box<dyn Error>>{
+         //* Check Range */
+        if (sensor_id == 0) ||  ( (sensor_id - 1 ) as usize)  >= self.sensors.len() { 
+            return Err("Invalid senor_id".into()); //* Into converts type to desired */
+                //* Converts to Box<dyn Error>> */
+        }
+        let sensor_offset: f64 = self.sensors[(sensor_id-1) as usize].offset;
+        let sensor_scale: f64 = self.sensors[(sensor_id-1) as usize].scale;
 
-    // }
-    // //* Description: Used to extract raw sensor value */
-    // fn decode(&self, sensor_id: u8, value: i32) -> Result<f64, Box<dyn Error>>>{
+        let scaled_sensor_val: i32 = ((sensor_val * sensor_scale) + sensor_offset) as i32;
+        return Ok(scaled_sensor_val);
+    }
 
-    // }
+    //* Description: Used to extract raw sensor value from the scaled integer given the sensor id */
+    fn decode(&self, sensor_id: u8, scaled_sensor_val: i32) -> Result<f64, Box<dyn Error>>{
+         //* Check Range */
+        if (sensor_id == 0) ||  ( (sensor_id - 1 ) as usize)  >= self.sensors.len() { 
+            return Err("Invalid senor_id".into()); //* Into converts type to desired */
+                //* Converts to Box<dyn Error>> */
+        }
+
+        let sensor_offset: f64 = self.sensors[(sensor_id-1) as usize].offset;
+        let sensor_scale: f64 = self.sensors[(sensor_id-1) as usize].scale;
+
+        let sensor_val: f64 = ((scaled_sensor_val as f64) - sensor_offset) / sensor_scale;
+        return Ok(sensor_val);
+    }
 
     //* Description: Get the Unit of the sensor based on the id */
     fn get_unit(&self, sensor_id: u8) -> Result<&str, Box<dyn Error>>{
@@ -126,15 +147,21 @@ impl SensorRegistry {
                 //* Converts to Box<dyn Error>> */
         }
 
-        return Ok(&self.sensors[(sensor_id-1) as usize].unit);
+        return Ok(&self.sensors[(sensor_id-1) as usize].unit)
     }
 
-    // //* Description: Get the Name of the sensor based on the id */
-    // fn get_name(&self, sensor_id: u8, sensor_metadata_vec: &SensorRegistry) -> Result<&str, Box<dyn Error>>{
+    //* Description: Get the Name of the sensor based on the id */
+    fn get_name(&self, sensor_id: u8) -> Result<&str, Box<dyn Error>>{
 
-    //     //* Check Range */
+       //* Check Range */
+        if (sensor_id == 0) ||  ( (sensor_id - 1 ) as usize)  >= self.sensors.len() { 
+            return Err("Invalid senor_id".into()); //* Into converts type to desired */
+                //* Converts to Box<dyn Error>> */
+        }
+
+        return Ok(&self.sensors[(sensor_id-1) as usize].name)
         
-    // }
+    }
 
 
 }
