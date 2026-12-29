@@ -70,12 +70,12 @@ struct SensorMetaData{
 //* Value: SenorMetaData type */
 #[derive(Deserialize)]
 pub struct SensorRegistry{
-    sensor: Vec<SensorMetaData>, 
+    sensors: Vec<SensorMetaData>, 
 }
 //TODO validation can be added later
 //TODO Define Enum for possible errors
 impl SensorRegistry {
-    //* Parses toml file and validates each entry
+    //* Description: Parses toml file and validates each entry
     //* Returns Result<SensorRegistry, Box<dyn Error>>
         //* &str is used here since str has unknown size at compile time. Compiler doesn't know how much space to reserve for each function call */
         //* &str contains {pointer, length} and is 16-byte fixed */
@@ -103,15 +103,38 @@ impl SensorRegistry {
         //*     Err(why) => return Err(Box::new(why)),                                      */
         //*  };                                                                             */
 
-        return Ok(sensor_metadata_vec);
+        return Ok(sensor_metadata_vec)
 
     }
 
-    // fn encode(&self, sensor_id: u8, value: f64) -> Result<i32, Box<dyn Error>>>{
+    // //* Description: */
+    // //* Output: */
+    // fn encode(&self, sensor_id: u8, value: f64) -> Result<i32, Box<dyn Error>>{
 
     // }
-
+    // //* Description: Used to extract raw sensor value */
     // fn decode(&self, sensor_id: u8, value: i32) -> Result<f64, Box<dyn Error>>>{
 
     // }
+
+    //* Description: Get the Unit of the sensor based on the id */
+    fn get_unit(&self, sensor_id: u8) -> Result<&str, Box<dyn Error>>{
+
+        //* Check Range */
+        if (sensor_id == 0) ||  ( (sensor_id - 1 ) as usize)  >= self.sensors.len() { 
+            return Err("Invalid senor_id".into()); //* Into converts type to desired */
+                //* Converts to Box<dyn Error>> */
+        }
+
+        return Ok(&self.sensors[(sensor_id-1) as usize].unit);
+    }
+
+    // //* Description: Get the Name of the sensor based on the id */
+    // fn get_name(&self, sensor_id: u8, sensor_metadata_vec: &SensorRegistry) -> Result<&str, Box<dyn Error>>{
+
+    //     //* Check Range */
+        
+    // }
+
+
 }
