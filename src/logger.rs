@@ -3,11 +3,15 @@
 //!                Sync Log -> Async Log later, Extract
  
 use std::fs::File;
+use std::error::Error;
+use std::thread;
+use std::time::Duration;
 
 use crate::measurement::TimeStampedMeasurement;
 
 const BUFFER_ENTRIES: usize = 100; 
 const FLUSH_THRESHOLD: u8 = 80; //* 80%  */
+const LOGGER_THR_INTERVAL: u64 = 100; //* Runs then sleeps for 10ms */
 //* Approach 1: std lib BufWrite (Automatic buffer management & flush implemented) */
 //* Approach 2: Self-managed Writebuffer (Manual buffer managementand and flush) */
 
@@ -21,27 +25,34 @@ impl Logger{
     //* Constructor associating file with a Logger and allocates a write buffer*/
     pub fn new(path: &str) -> Result<Self, Box<dyn Error>>{
 
-        let file: File = match File::create(path){
-            Err(why:Error) => return(Box::new(why));
-        } 
+        let file: File = File::create(path)?;
+
+        let write_buf = Vec::<TimeStampedMeasurement>::with_capacity(BUFFER_ENTRIES);
         //* Creates file if missing. If already exist, the content is wiped */
             //* mut is not needed since no place needs to a mutable ref*/
-        Self{
-            file,
-            Box::new([TimeStampedMeasurement; BUFFER_ENTRIES])
-        }
+
+        Ok( Self{ 
+            file, 
+            write_buf,
+        } )
     }
 
     //* Description: Writer thread queues data to the write buffer. Flushes triggers automatically if above threshold */
-    pub fn log()
+        //* log must be an exclusive borrow */
+    pub fn log_thr_fn(log: &mut Logger){
+
+        //* If File is valid and write_buf exceeded threshold then flush */
+
+        thread::sleep(Duration::from_millis(LOGGER_THR_INTERVAL));
+    }
 
 
-    //* Description: Helper Flush function  */
-    fn flush()
+    // //* Description: Helper Flush function  */
+    // fn flush()
 
 
-    //* Description: Extracts all content from the File and returns pointer to heap allocated buffer */
-    fn extract() 
+    // //* Description: Extracts all content from the File and returns pointer to heap allocated buffer */
+    // fn extract() 
 
 
 
