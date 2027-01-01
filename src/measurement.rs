@@ -10,7 +10,6 @@ use toml;
 use toml::value::Offset;
 
 
-
 //* Public Struct so other files can utilize it */
     //* Pub/Non-Pub members defines who has access (both RW) to it*/
     //* Only functions within the same file has access to non-pub members */

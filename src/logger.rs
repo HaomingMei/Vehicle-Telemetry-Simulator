@@ -7,6 +7,7 @@ use std::error::Error;
 use std::thread;
 use std::time::Duration;
 
+use std::path::Path;
 use crate::measurement::TimeStampedMeasurement;
 
 const BUFFER_ENTRIES: usize = 100; 
@@ -24,6 +25,18 @@ pub struct Logger{
 impl Logger{
     //* Constructor associating file with a Logger and allocates a write buffer*/
     pub fn new(path: &str) -> Result<Self, Box<dyn Error>>{
+
+        //* Validate that file extension is "csv" type */
+        let curr_path = Path::new(path);
+
+            //*  */
+        if curr_path.extension() != Some("csv".as_ref()){ //* as_ref converts &str ("csv") to a &OsStr to match left side */
+            //* &OsStr doesn't implement the From trait, so into doesn't work here */
+            //* Because the .into() {B} method has a blanket implementation that looks up whether B supports the From trait and tries to use that  */
+            //* &OsStr doesn't support the From trait so it deosn't work. as_ref is a unidirection borrowing conversion */
+
+            return Err("Expected a .csv file".into()); //* Converts &str into Box<dyn Error> type
+        }
 
         let file: File = File::create(path)?;
 
