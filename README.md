@@ -15,8 +15,4 @@ Three processes will run independently on one Mac. The device simulator sends se
 
 If the client disconnects, it can miss live readings while the telemetry system continues logging locally.
 
-## Current progress
-
-The simulator loads [sensor definitions](src/sensors.toml) from TOML. Local CSV logging is in progress. Virtual UART and ZeroMQ streaming are planned.
-
-See the [design notes](TelemetryDesign.md) for packet handling, the CSV format, and the proposed heartbeat and timeout behavior.
+I’m getting the local logger and management layer working together first. Later, I may use Topcoat to build a lightweight dashboard for viewing live sensor readings in the monitoring client.
