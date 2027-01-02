@@ -10,3 +10,6 @@
 
 ## Path
 - https://doc.rust-lang.org/beta/std/path/struct.Path.html
+
+## Locks
+- https://doc.rust-lang.org/std/sync/struct.Mutex.html

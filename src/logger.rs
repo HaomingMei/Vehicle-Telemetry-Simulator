@@ -7,6 +7,8 @@ use std::error::Error;
 use std::thread;
 use std::time::Duration;
 
+use std::sync::Mutex;
+
 use std::path::Path;
 use crate::measurement::TimeStampedMeasurement;
 
@@ -19,17 +21,20 @@ const LOGGER_THR_INTERVAL: u64 = 100; //* Runs then sleeps for 10ms */
 //* Choosing Approach 2 rn for learning purposes */
 pub struct Logger{
     file: File,
-    write_buf: Vec<TimeStampedMeasurement>, //* Vector w/ BUFFER_ENTRIES number of TimeStampedMeasurement entries  */
-}
+
+
+    write_buf: Mutex<Vec<TimeStampedMeasurement>>, //* Vector w/ BUFFER_ENTRIES number of TimeStampedMeasurement entries  */
+        //* Stored on thread stack, adding onto the constructor caller */
+}   
 
 impl Logger{
     //* Constructor associating file with a Logger and allocates a write buffer*/
+    //TODO TEST: Invalid path should be rejected
     pub fn new(path: &str) -> Result<Self, Box<dyn Error>>{
 
         //* Validate that file extension is "csv" type */
         let curr_path = Path::new(path);
-
-            //*  */
+        
         if curr_path.extension() != Some("csv".as_ref()){ //* as_ref converts &str ("csv") to a &OsStr to match left side */
             //* &OsStr doesn't implement the From trait, so into doesn't work here */
             //* Because the .into() {B} method has a blanket implementation that looks up whether B supports the From trait and tries to use that  */
@@ -40,7 +45,7 @@ impl Logger{
 
         let file: File = File::create(path)?;
 
-        let write_buf = Vec::<TimeStampedMeasurement>::with_capacity(BUFFER_ENTRIES);
+        let write_buf = Mutex::new(Vec::<TimeStampedMeasurement>::with_capacity(BUFFER_ENTRIES));
         //* Creates file if missing. If already exist, the content is wiped */
             //* mut is not needed since no place needs to a mutable ref*/
 
@@ -52,14 +57,21 @@ impl Logger{
 
     //* Description: Writer thread queues data to the write buffer. Flushes triggers automatically if above threshold */
         //* log must be an exclusive borrow */
+    //* Note: Program ensures one exclusive thread writer to this file but can't restrict other program from writing to it */
+ 
     pub fn log_thr_fn(log: &mut Logger){
-
-        //* If File is valid and write_buf exceeded threshold then flush */
+        //* If File still exist and valid */
+        //* If write_buf exceeded threshold then flush */
 
         thread::sleep(Duration::from_millis(LOGGER_THR_INTERVAL));
     }
 
+    //* Description: Pushes a TimeStampedMeasurement onto the write buffer
+    //* Management Thread passes a non mutable ref to the TimeStampledMeasurement  */
 
+    pub fn logger_push(new_entry: &TimeStampedMeasurement){
+        Self.write_buffer.
+    }
     // //* Description: Helper Flush function  */
     // fn flush()
 
